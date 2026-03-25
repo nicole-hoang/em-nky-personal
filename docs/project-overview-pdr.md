@@ -61,14 +61,15 @@ Provide a production-ready template that:
 ### 1. Multi-Agent Orchestration System
 
 **Agent Types**:
+- **Analysis Agents**: Business analysis, requirements engineering, FSD/use cases
 - **Planning Agents**: Research, architecture, technical decisions
 - **Implementation Agents**: Code generation, feature development
-- **Quality Agents**: Testing, code review, security analysis
+- **Quality Agents**: Testing, code review, security analysis, test case generation
 - **Documentation Agents**: Auto-updating docs, API references
 - **Management Agents**: Project tracking, progress monitoring, git operations
 
 **Orchestration Patterns**:
-- **Sequential Chaining**: Planning → Implementation → Testing → Review → Deploy
+- **Sequential Chaining**: BA → QA → Planning → Implementation → Testing → Review → Deploy
 - **Parallel Execution**: Multiple researchers exploring different approaches
 - **Query Fan-Out**: Simultaneous investigation of technical solutions
 
