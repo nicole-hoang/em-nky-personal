@@ -38,7 +38,7 @@ First public release. Includes full agent orchestration, skills library, hook sy
 - Preview system (`/preview --explain|--diagram|--slides|--ascii`)
 - Agent Teams for parallel multi-session collaboration (`/team`)
 - MCP integrations (context7, sequential-thinking, chrome-devtools)
-- `.agent/` directory with symlinks + 11 workflow proxy files for Antigravity
+- `.agent/` directory with symlinks + 13 workflow proxy files for Antigravity
 
 **Documentation:**
 - Auto-generated project docs (overview, architecture, code standards, codebase summary)

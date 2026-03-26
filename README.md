@@ -174,6 +174,23 @@ Multi-pass review: code quality, security, performance, edge cases.
 
 Root cause analysis with diagnostic report in `plans/reports/`.
 
+#### Business Analysis (Optional)
+
+```
+/specs init                           # Create FSD + use cases from codebase
+/specs analyze "add payment feature"  # Document new feature requirements
+/specs update                         # Sync FSD with codebase changes
+```
+
+#### Test Case Generation (Optional)
+
+```
+/test-cases generate               # Generate test cases from all use cases
+/test-cases generate auth          # Generate for specific module
+/test-cases update                 # Sync test cases with UC changes
+/test-cases export csv             # Export for manual QA testing
+```
+
 #### Commit and Push
 
 ```
@@ -195,6 +212,8 @@ Syncs `docs/` with current codebase state.
 ### Everyday Workflow
 
 ```
+/specs init                        # 0. (Optional) Create requirements docs
+/test-cases generate            # 0. (Optional) Generate test cases
 /plan "feature description"     # 1. Plan
 /cook "implement the plan"      # 2. Build
 /test                           # 3. Test
@@ -226,16 +245,16 @@ Syncs `docs/` with current codebase state.
 
 ```
 ├── .claude/                 # Claude Code configuration (canonical source)
-│   ├── agents/             # 14 specialist agent definitions
+│   ├── agents/             # 16 specialist agent definitions
 │   ├── hooks/              # Claude Code event hooks
 │   ├── rules/              # Development rules and workflows
-│   ├── skills/             # 40 skill modules
+│   ├── skills/             # 41+ skill modules
 │   └── config/             # ADF configuration
 ├── .agent/                  # Antigravity configuration
 │   ├── agents/             # → symlink to .claude/agents/
 │   ├── rules/              # → symlink to .claude/rules/
 │   ├── skills/             # → symlink to .claude/skills/
-│   ├── workflows/          # 11 slash command proxies
+│   ├── workflows/          # 13 slash command proxies
 │   └── ARCHITECTURE.md     # Agent/skill/workflow reference
 ├── docs/                   # Project documentation (auto-generated)
 ├── plans/                  # Implementation plans and reports
@@ -247,10 +266,12 @@ Syncs `docs/` with current codebase state.
 
 ## The AI Agent Team
 
-14 specialized agents that coordinate through file-based communication:
+16 specialized agents that coordinate through file-based communication:
 
 | Agent | Focus |
 |-------|-------|
+| **Business Analyst** | Requirements analysis, FSD, use cases |
+| **Testcase Writer** | Test case generation from BA docs |
 | **Planner** | Research, architecture, implementation plans |
 | **Researcher** | Technical investigation, best practices |
 | **Fullstack Developer** | Code implementation (backend + frontend) |

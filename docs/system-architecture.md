@@ -62,18 +62,21 @@ Agentic Development Framework implements a multi-agent AI orchestration architec
 
 **Cross-Platform Design**:
 - `.claude/` — complete configuration (Claude Code)
-- `.agent/` — symlinks to `.claude/agents/`, `.claude/skills/`, `.claude/rules/` + 11 workflow proxy files
+- `.agent/` — symlinks to `.claude/agents/`, `.claude/skills/`, `.claude/rules/` + 13 workflow proxy files
 - Single source of truth, zero duplication
 - Both tools access identical agents, skills, rules
 
 ### 2. Agent Layer
 
-#### 2.1 Agent Types (14 Agents)
+#### 2.1 Agent Types (16 Agents)
 
 **Planning Agents**:
 - `planner` - Technical planning and architecture (Opus)
 - `researcher` - Research and analysis
 - `brainstormer` - Solution ideation
+
+**Analysis Agents**:
+- `business-analyst` - Requirements analysis, FSD and use case creation (Opus)
 
 **Implementation Agents**:
 - `fullstack-developer` - Full-stack implementation
@@ -84,6 +87,7 @@ Agentic Development Framework implements a multi-agent AI orchestration architec
 - `code-reviewer` - Code quality assessment and standards
 - `tester` - Test creation and execution
 - `debugger` - Issue analysis, root-cause diagnosis
+- `testcase-writer` - Test case generation from BA docs (Sonnet)
 
 **Documentation & Operations Agents**:
 - `docs-manager` - Documentation maintenance (Gemini)
@@ -171,6 +175,10 @@ Issues, blockers, or questions
 - `/code-review` - Automated code review
 - `/docs` - Documentation updates
 - `/git` - Git operations
+
+**Business Analysis & QA**:
+- `/specs` - Requirements analysis, FSD and use case management (init, analyze, update)
+- `/test-cases` - Test case generation, update, and export (generate, update, export csv/json)
 
 **Skill-Backed Commands** (`.claude/skills/` + `.agent/workflows/`):
 - `bootstrap/` - Project initialization workflows
@@ -551,6 +559,10 @@ User sees sorted/filtered plan grid
 - `plans/<plan-name>/reports/` - Agent communication
 - `plans/<plan-name>/research/` - Research reports
 - `docs/` - Project documentation
+- `docs/project-fsd.md` - Functional Specification Document
+- `docs/usecases/{module}/` - Use case files per module
+- `test-cases/{module}/` - Test case files per module
+- `test-cases/test-summary.md` - Test coverage summary
 - `repomix-output.xml` - Codebase compaction
 
 **Version Control**:

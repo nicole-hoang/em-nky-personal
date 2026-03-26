@@ -49,7 +49,7 @@ project-root/
 │   ├── agents/                # → symlink to .claude/agents/
 │   ├── skills/                # → symlink to .claude/skills/
 │   ├── rules/                 # → symlink to .claude/rules/
-│   ├── workflows/             # 11 slash command proxies
+│   ├── workflows/             # 13 slash command proxies
 │   ├── ARCHITECTURE.md        # Agent/skill/workflow reference
 │   └── AGENTS.md              # Antigravity instructions
 ├── .github/                    # GitHub-specific files

@@ -8,9 +8,9 @@
 
 ADF is a modular framework consisting of:
 
-- **14 Specialist Agents** — Role-based AI personas for development tasks
-- **40 Skills** — Domain-specific knowledge modules loaded on-demand
-- **11 Workflows** — Slash command procedures
+- **16 Specialist Agents** — Role-based AI personas for development tasks
+- **41+ Skills** — Domain-specific knowledge modules loaded on-demand
+- **13 Workflows** — Slash command procedures
 - **5 Rule Sets** — Global behavioral constraints and standards
 
 ---
@@ -20,9 +20,9 @@ ADF is a modular framework consisting of:
 ```plaintext
 .agent/
 ├── ARCHITECTURE.md          # This file
-├── agents/                  # 14 Specialist Agents (symlink → .claude/agents/)
-├── skills/                  # 40 Skills (symlink → .claude/skills/)
-├── workflows/               # 6 Slash Commands
+├── agents/                  # 16 Specialist Agents (symlink → .claude/agents/)
+├── skills/                  # 41+ Skills (symlink → .claude/skills/)
+├── workflows/               # 13 Slash Commands
 └── rules/                   # 5 Rule Sets (symlink → .claude/rules/)
 ```
 
@@ -30,12 +30,14 @@ ADF is a modular framework consisting of:
 
 ---
 
-## Agents (14)
+## Agents (16)
 
 Specialist AI personas for different development concerns.
 
 | Agent | Focus | Skills Used |
 |-------|-------|-------------|
+| `business-analyst` | Requirements analysis, FSD, use cases | ba |
+| `testcase-writer` | Test case generation from BA docs | test-cases |
 | `planner` | Research, architecture, implementation plans | plan, research, brainstorm |
 | `researcher` | Technical investigation, best practices | research, docs-seeker |
 | `fullstack-developer` | Code implementation (backend + frontend) | cook, frontend-development, backend-development |
@@ -53,9 +55,16 @@ Specialist AI personas for different development concerns.
 
 ---
 
-## Skills (40)
+## Skills (41+)
 
 Modular knowledge domains loaded on-demand based on task context.
+
+### Business Analysis & QA
+
+| Skill | Description |
+|-------|-------------|
+| `specs` | FSD and use case management (init, analyze, update) |
+| `test-cases` | Test case generation, update, export (CSV/JSON) |
 
 ### Planning & Architecture
 
@@ -143,12 +152,14 @@ Modular knowledge domains loaded on-demand based on task context.
 
 ---
 
-## Workflows (6)
+## Workflows (13)
 
 Slash command procedures. Each proxies to the corresponding ADF skill.
 
 | Command | Description | Skill |
 |---------|-------------|-------|
+| `/specs` | Requirements analysis, FSD, use cases | `specs` |
+| `/test-cases` | Test case generation and export | `test-cases` |
 | `/plan` | Create implementation plans | `plan` |
 | `/cook` | Implement features end-to-end | `cook` |
 | `/fix` | Debug issues and apply fixes | `fix` |
@@ -216,9 +227,9 @@ Skills, agents, and rules are shared via symlinks — zero duplication.
 
 | Metric | Value |
 |--------|-------|
-| **Total Agents** | 14 |
-| **Total Skills** | 40 |
-| **Total Workflows** | 11 |
+| **Total Agents** | 16 |
+| **Total Skills** | 41+ |
+| **Total Workflows** | 13 |
 | **Total Rules** | 5 |
 | **Platforms** | Claude Code, Antigravity |
 | **Principles** | YAGNI, KISS, DRY |
@@ -229,6 +240,8 @@ Skills, agents, and rules are shared via symlinks — zero duplication.
 
 | Need | Agent | Skills |
 |------|-------|--------|
+| Analyze requirements | `business-analyst` | ba |
+| Generate test cases | `testcase-writer` | test-cases |
 | Plan a feature | `planner` | plan, research, brainstorm |
 | Build it | `fullstack-developer` | cook, frontend-development, backend-development |
 | Fix a bug | `debugger` | fix, debug |

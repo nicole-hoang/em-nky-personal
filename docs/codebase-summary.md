@@ -13,7 +13,7 @@ Agentic Development Framework is a comprehensive boilerplate template for buildi
 ```
 agentic-development-framework/
 ├── .claude/                  # Claude Code configuration (canonical source)
-│   ├── agents/              # Specialized agent definitions (14 agents)
+│   ├── agents/              # Specialized agent definitions (16 agents)
 │   ├── hooks/               # Claude Code hooks and scripts
 │   ├── skills/              # Specialized skills library (47+ skills)
 │   ├── rules/               # Development workflow definitions
@@ -25,7 +25,7 @@ agentic-development-framework/
 │   ├── agents/              # → symlink to .claude/agents/
 │   ├── skills/              # → symlink to .claude/skills/
 │   ├── rules/               # → symlink to .claude/rules/
-│   ├── workflows/           # 11 slash command proxy files
+│   ├── workflows/           # 13 slash command proxy files
 │   └── ARCHITECTURE.md      # Agent/skill/workflow reference
 ├── docs/                     # Project documentation
 ├── plans/                    # Implementation plans and reports
@@ -51,7 +51,7 @@ agentic-development-framework/
 
 ## Key Components
 
-### 1. Agent Orchestration System (14 Agents)
+### 1. Agent Orchestration System (16 Agents)
 
 **Claude Code Agents** (`.claude/agents/`):
 - `planner.md` - Technical planning and architecture (Opus model)
@@ -68,6 +68,8 @@ agentic-development-framework/
 - `ui-ux-designer.md` - UI/UX design
 - `mcp-manager.md` - MCP server management
 - `code-simplifier.md` - Code optimization and simplification
+- `business-analyst.md` - Requirements analysis, FSD and use cases (Opus model)
+- `testcase-writer.md` - Test case generation from BA docs (Sonnet model)
 
 ### 2. Slash Commands System (Unified: Claude Code + Antigravity)
 
@@ -84,17 +86,19 @@ agentic-development-framework/
 - `/docs` - Documentation generation and updates
 - `/git` - Conventional commits, PRs, branch management
 - `/scout` - Codebase exploration
+- `/specs` - Business analysis (init, analyze, update)
+- `/test-cases` - Test case generation and export (generate, update, export)
 
 **Skill-Backed Commands** (`.claude/skills/` + `.agent/workflows/`):
 - Both tools access same skill implementations
-- `.agent/workflows/` contains 11 proxy files for Antigravity slash command support
+- `.agent/workflows/` contains 13 proxy files for Antigravity slash command support
 
-### 3. Skills Library (47+ Skills, Unified)
+### 3. Skills Library (41+ Skills, Unified)
 
 **Location**: `.claude/skills/` (canonical)
 **Available in**: Claude Code AND Antigravity (via `.agent/skills/` symlinks)
 
-**Current Skills (47+ Total)**:
+**Current Skills (41+ Total)**:
 - **AI & Vision**: ai-artist, ai-multimodal, agent-browser
 - **Authentication**: better-auth
 - **Backend & Databases**: backend-development, databases
@@ -112,6 +116,7 @@ agentic-development-framework/
 - **Skills**: skill-creator, template-skill
 - **Testing**: web-testing
 - **Visualization**: mermaidjs-v11
+- **Business Analysis**: ba (FSD + use cases), test-cases (TC generation + export)
 - **Workflow Tools**: cook, research, scout, payment-integration
 
 ### 4. Hook System (8 Core Hooks)
@@ -282,10 +287,10 @@ Types:
 ## Key Statistics
 
 **Framework Components**:
-- 14 specialized agent definitions
-- 47+ skills in organized categories
+- 16 specialized agent definitions
+- 41+ skills in organized categories
 - 8 core hooks with cross-platform support
-- 11 Antigravity workflow proxy files
+- 13 Antigravity workflow proxy files
 - Complete documentation system
 
 **Languages**: JavaScript/Node.js, Python, Bash, Markdown
