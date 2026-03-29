@@ -57,7 +57,10 @@ function setNested(obj, keys, value) {
 
 /** Convert DTCG shadow composite to Tailwind box-shadow string. */
 function formatShadowValue(value) {
-  if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+  if (Array.isArray(value)) {
+    return value.map(v => formatShadowValue(v)).join(', ');
+  }
+  if (typeof value === 'object' && value !== null) {
     const ox = value.offsetX || '0px';
     const oy = value.offsetY || '0px';
     const blur = value.blur || '0px';
@@ -66,6 +69,13 @@ function formatShadowValue(value) {
     return `${ox} ${oy} ${blur} ${spread} ${color}`;
   }
   return String(value);
+}
+
+/** Normalize fontFamily value to an array for Tailwind compatibility. */
+function normalizeFontFamily(value) {
+  if (Array.isArray(value)) return value;
+  if (typeof value === 'string') return value.split(',').map(s => s.trim());
+  return [String(value)];
 }
 
 /** Walk tokens and build the Tailwind theme.extend object. */
@@ -84,6 +94,7 @@ function buildTailwindExtend(data) {
         const remaining = parts.slice(prefixParts.length);
         let value = rawValue;
         if (twKey === 'boxShadow') value = formatShadowValue(value);
+        if (twKey === 'fontFamily') value = normalizeFontFamily(value);
         if (!extend[twKey]) extend[twKey] = {};
         if (remaining.length) {
           setNested(extend[twKey], remaining, value);
