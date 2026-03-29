@@ -15,7 +15,7 @@ agentic-development-framework/
 ├── .claude/                  # Claude Code configuration (canonical source)
 │   ├── agents/              # Specialized agent definitions (16 agents)
 │   ├── hooks/               # Claude Code hooks and scripts
-│   ├── skills/              # Specialized skills library (42+ skills)
+│   ├── skills/              # Specialized skills library (43+ skills)
 │   ├── rules/               # Development workflow definitions
 │   ├── config/              # ADF configuration
 │   ├── metadata.json        # Framework version metadata
@@ -93,12 +93,12 @@ agentic-development-framework/
 - Both tools access same skill implementations
 - `.agent/workflows/` contains 13 proxy files for Antigravity slash command support
 
-### 3. Skills Library (42+ Skills, Unified)
+### 3. Skills Library (43+ Skills, Unified)
 
 **Location**: `.claude/skills/` (canonical)
 **Available in**: Claude Code AND Antigravity (via `.agent/skills/` symlinks)
 
-**Current Skills (42+ Total)**:
+**Current Skills (43+ Total)**:
 - **AI & Vision**: ai-artist, ai-multimodal, agent-browser
 - **Authentication**: better-auth
 - **Backend & Databases**: backend-development, databases
@@ -288,7 +288,7 @@ Types:
 
 **Framework Components**:
 - 16 specialized agent definitions
-- 42+ skills in organized categories
+- 43+ skills in organized categories
 - 8 core hooks with cross-platform support
 - 13 Antigravity workflow proxy files
 - Complete documentation system
