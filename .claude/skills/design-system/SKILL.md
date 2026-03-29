@@ -41,8 +41,8 @@ Parse `$ARGUMENTS` first word:
 | `create` | Yes | All 3 references | Interactive discovery → scaffold `docs/design-system/` |
 | `update` | Yes | `references/token-schema.md` | Read existing tokens → modify → validate → write |
 | `sync` | No | `references/token-schema.md` | Check Figma MCP → `get_variable_defs` → merge tokens.json |
-| `validate` | No | `references/token-schema.md` | Load tokens.json → check schema + security → report |
-| `export` | No | `references/token-schema.md` | Read tokens.json → convert to target format |
+| `validate` | No | `references/token-schema.md` | **Run `scripts/validate-tokens.py`** → report results |
+| `export` | No | `references/token-schema.md` | **Run `scripts/export-tokens.py`** → output converted tokens |
 | `discover` | Yes | `references/component-catalog.md` + `references/token-schema.md` | Scan codebase → suggest tokens + components |
 | empty | — | — | `AskUserQuestion` (see Default) |
 
@@ -108,3 +108,19 @@ Read `tokens.json` → convert to requested format:
 | JSON (flat) | Flattened key-value pairs |
 
 Export is extensible — add formats as needed without changing core skill.
+
+## Scripts
+
+Deterministic operations use Python scripts (stdlib only, no pip deps):
+
+### Validate
+```bash
+python .claude/skills/design-system/scripts/validate-tokens.py [tokens-dir]
+# Default tokens-dir: docs/design-system/
+# Exit 0 = valid, Exit 1 = errors found
+```
+
+### Export
+```bash
+python .claude/skills/design-system/scripts/export-tokens.py [tokens-dir] --format css|tailwind|json-flat [--theme light|dark] [--output file]
+```

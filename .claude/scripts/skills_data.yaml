@@ -94,7 +94,7 @@
     themes. Actions: create, update, sync, validate, export, discover design system.
     Topics: tokens, themes, component catalog, brand identity, visual consistency.'
   has_references: true
-  has_scripts: false
+  has_scripts: true
   name: design-system
   path: design-system/SKILL.md
 - argument_hint: '[platform] [task]'
