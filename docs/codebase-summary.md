@@ -1,6 +1,6 @@
 # Codebase Summary
 
-**Last Updated**: 2026-03-16
+**Last Updated**: 2026-03-30
 **Version**: 0.0.1
 **Repository**: [sotatek-dev/adf](https://github.com/sotatek-dev/adf)
 
@@ -15,7 +15,7 @@ agentic-development-framework/
 ├── .claude/                  # Claude Code configuration (canonical source)
 │   ├── agents/              # Specialized agent definitions (16 agents)
 │   ├── hooks/               # Claude Code hooks and scripts
-│   ├── skills/              # Specialized skills library (47+ skills)
+│   ├── skills/              # Specialized skills library (42+ skills)
 │   ├── rules/               # Development workflow definitions
 │   ├── config/              # ADF configuration
 │   ├── metadata.json        # Framework version metadata
@@ -93,18 +93,18 @@ agentic-development-framework/
 - Both tools access same skill implementations
 - `.agent/workflows/` contains 13 proxy files for Antigravity slash command support
 
-### 3. Skills Library (41+ Skills, Unified)
+### 3. Skills Library (42+ Skills, Unified)
 
 **Location**: `.claude/skills/` (canonical)
 **Available in**: Claude Code AND Antigravity (via `.agent/skills/` symlinks)
 
-**Current Skills (41+ Total)**:
+**Current Skills (42+ Total)**:
 - **AI & Vision**: ai-artist, ai-multimodal, agent-browser
 - **Authentication**: better-auth
 - **Backend & Databases**: backend-development, databases
 - **Code Quality**: code-review, debug, sequential-thinking
 - **Content**: copywriting, brainstorm
-- **Design & Frontend**: frontend-design, frontend-development, ui-styling, ui-ux-pro-max, web-design-guidelines
+- **Design & Frontend**: design-mockup-create, design-system, frontend-design, frontend-development, ui-styling, ui-ux-pro-max, web-design-guidelines
 - **DevOps**: devops, git
 - **Documentation**: docs-seeker, repomix, markdown-novel-viewer, document-skills
 - **Framework Integration**: web-frameworks, react-best-practices, shopify
@@ -288,7 +288,7 @@ Types:
 
 **Framework Components**:
 - 16 specialized agent definitions
-- 41+ skills in organized categories
+- 42+ skills in organized categories
 - 8 core hooks with cross-platform support
 - 13 Antigravity workflow proxy files
 - Complete documentation system
