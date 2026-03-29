@@ -2,7 +2,7 @@
 
 **Project Name**: Agentic Development Framework
 **Version**: 0.0.1
-**Last Updated**: 2026-03-16
+**Last Updated**: 2026-03-30
 **Status**: Active Development
 **Repository**: https://github.com/sotatek-dev/adf
 
@@ -99,7 +99,7 @@ Command behavior is implemented via skill directories:
 - `code-review/` - Code review workflows
 - `test/` - Testing and validation workflows
 
-### 3. Extensive Skills Library (47+ Skills, Shared Across Tools)
+### 3. Extensive Skills Library (43+ Skills, Shared Across Tools)
 
 **Location**: `.claude/skills/` (canonical source)
 **Available in**: Claude Code AND Antigravity (via `.agent/skills/` symlinks)
@@ -110,7 +110,7 @@ Command behavior is implemented via skill directories:
 - **Backend & Databases**: backend-development, databases
 - **Code Quality & Debugging**: code-review, debug, sequential-thinking
 - **Content & Copywriting**: copywriting, brainstorm
-- **Design & Frontend**: frontend-design, frontend-development, ui-styling, ui-ux-pro-max, web-design-guidelines
+- **Design & Frontend**: design-mockup-create, design-system, frontend-design, frontend-development, ui-styling, ui-ux-pro-max, web-design-guidelines
 - **DevOps & Infrastructure**: devops, git
 - **Documentation**: docs-seeker, repomix, markdown-novel-viewer, document-skills
 - **Framework Integration**: web-frameworks, react-best-practices, shopify

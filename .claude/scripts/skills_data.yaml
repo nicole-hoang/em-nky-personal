@@ -88,6 +88,15 @@
   has_scripts: true
   name: debug
   path: debug/SKILL.md
+- argument_hint: create|update [flow-name] [description]
+  category: frontend
+  description: 'Create interactive HTML mockups from requirements + design system
+    tokens. Stack: HTML + Alpine.js (CDN) + Tailwind CSS (npx build). Actions: create,
+    update.'
+  has_references: true
+  has_scripts: true
+  name: design-mockup-create
+  path: design-mockup-create/SKILL.md
 - argument_hint: create|update|sync|validate|export|discover
   category: frontend
   description: 'Design system management: W3C Design Tokens (DTCG), component catalog,
