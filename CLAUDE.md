@@ -79,7 +79,7 @@ We keep all important docs in `./docs` folder and keep updating them, structure 
 ├── project-overview-pdr.md
 ├── code-standards.md
 ├── codebase-summary.md
-├── design-guidelines.md
+├── design-system/            # Design principles, tokens, catalog, themes
 ├── deployment-guide.md
 ├── system-architecture.md
 └── project-roadmap.md

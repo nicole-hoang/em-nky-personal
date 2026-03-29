@@ -60,6 +60,7 @@ All output files go to `docs/design-system/`:
 
 ```
 docs/design-system/
+├── design-principles.md     # Visual principles, do's/don'ts, rationale (prose)
 ├── tokens.json              # W3C DTCG source of truth (base tokens)
 ├── component-catalog.md     # Component inventory (name, description, status, path)
 └── themes/
