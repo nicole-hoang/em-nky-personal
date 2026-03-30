@@ -218,8 +218,9 @@ Syncs `docs/` with current codebase state.
 /cook "implement the plan"      # 2. Build
 /test                           # 3. Test
 /code-review                    # 4. Review
-/git cp                         # 5. Ship
-/docs update                    # 6. Document
+/quality-gates run              # 5. Security & quality scan
+/git cp                         # 6. Ship
+/docs update                    # 7. Document
 ```
 
 ### Other Commands
@@ -228,6 +229,8 @@ Syncs `docs/` with current codebase state.
 /brainstorm "should we use WebSockets or SSE?"   # Trade-off analysis
 /ask "how does the middleware chain work?"        # Technical questions
 /scout "find all API route handlers"              # Codebase exploration
+/quality-gates setup                             # Configure security gates for project
+/quality-gates report                            # Generate markdown report from last run
 ```
 
 ### Tips

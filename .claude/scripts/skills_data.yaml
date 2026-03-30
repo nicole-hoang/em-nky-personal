@@ -241,6 +241,14 @@
   has_scripts: false
   name: project-management
   path: project-management/SKILL.md
+- argument_hint: '[setup|run|report] [--check <gate>] [--tool <tool>] [--force]'
+  category: other
+  description: Run security and quality gates (secrets, SAST, deps, DAST, coverage,
+    file-size) for any project. CI/CD-ready. Use before code review or push.
+  has_references: false
+  has_scripts: false
+  name: quality-gates
+  path: quality-gates/SKILL.md
 - argument_hint: '[component or pattern]'
   category: other
   description: React and Next.js performance optimization guidelines from Vercel Engineering.

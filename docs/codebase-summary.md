@@ -98,11 +98,11 @@ agentic-development-framework/
 **Location**: `.claude/skills/` (canonical)
 **Available in**: Claude Code AND Antigravity (via `.agent/skills/` symlinks)
 
-**Current Skills (43+ Total)**:
+**Current Skills (66+ Total)**:
 - **AI & Vision**: ai-artist, ai-multimodal, agent-browser
 - **Authentication**: better-auth
 - **Backend & Databases**: backend-development, databases
-- **Code Quality**: code-review, debug, sequential-thinking
+- **Code Quality**: code-review, debug, sequential-thinking, quality-gates
 - **Content**: copywriting, brainstorm
 - **Design & Frontend**: design-mockup-create, design-system, frontend-design, frontend-development, ui-styling, ui-ux-pro-max, web-design-guidelines
 - **DevOps**: devops, git
@@ -113,11 +113,28 @@ agentic-development-framework/
 - **MCP**: mcp-builder, mcp-management
 - **Mobile**: mobile-development
 - **Project Planning**: plan, plans-kanban
+- **Security**: quality-gates (gitleaks, trivy, semgrep, nuclei, SonarQube, file-size)
 - **Skills**: skill-creator, template-skill
 - **Testing**: web-testing
 - **Visualization**: mermaidjs-v11
 - **Business Analysis**: ba (FSD + use cases), test-cases (TC generation + export)
 - **Workflow Tools**: cook, research, scout, payment-integration
+
+**quality-gates skill** (`.claude/skills/quality-gates/`) — Latest improvements (2026-03-30):
+- Gates: secrets (gitleaks), deps (trivy), sast (semgrep), dast (nuclei), coverage, file-size, sonar
+- Config: `.quality-gates/config.yaml` (created by `/quality-gates setup`)
+- Scripts: `install.sh`, `run-all.sh`, `report.sh`, `config.sh`, `setup/setup-all.sh`, `setup/setup-hooks.sh`, `setup/generate-config.sh`
+- Templates: `gitleaks.toml`, `quality-gates-config.yaml`, `pre-commit-hook.sh`, `pre-push-hook.sh`
+- Execution modes: pre-commit, pre-push, pr, ci, diff, full (mode-aware baseline scanning)
+- Output: Isolated raw directories per run (`raw/{run-id}/`) for better test reproducibility
+- Catalogs: 4 reference docs for semgrep rulesets, SonarQube properties, nuclei templates, gitleaks rules
+- **Recent fixes & improvements:**
+  - Semgrep config now driven by `semgrep.rulesets` from config; auto-prepends `p/auto` for stack-aware detection
+  - DAST scan scope hardcoded (`critical,high,medium,low,info`), only `dast.block_severity` configurable
+  - SonarQube now fetches dashboard metrics & issues list; PR decoration support
+  - Reports render all detail sections even when no findings; show exact CLI command for each check
+  - Scope resolver fixed: reads config dirs without requiring CWD to exist
+  - Secrets check fixed: removed trailing space in gitleaks log options
 
 ### 4. Hook System (8 Core Hooks)
 

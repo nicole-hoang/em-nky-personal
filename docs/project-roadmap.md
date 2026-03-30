@@ -1,6 +1,6 @@
 # Agentic Development Framework - Project Roadmap
 
-**Last Updated:** 2026-03-16
+**Last Updated:** 2026-03-29
 **Current Version:** 0.0.1
 **Repository:** https://github.com/sotatek-dev/adf
 
@@ -49,11 +49,22 @@ First public release. Includes full agent orchestration, skills library, hook sy
 
 ## Roadmap
 
+### Completed Since v0.0.1
+- **quality-gates skill** (2026-03-28): Language-agnostic security and quality gates wrapping gitleaks, trivy, semgrep, nuclei, SonarQube, and file-size checks. CI/CD-ready with git hook integration.
+- **quality-gates v0.0.2 improvements** (2026-03-30):
+  - **Semgrep redesign**: Config-driven rulesets (fallback to `auto`); auto-prepends `p/auto` for stack-aware detection
+  - **DAST scope fix**: Hardcoded scan severity (`critical,high,medium,low,info`); only `dast.block_severity` configurable
+  - **SonarQube enhancements**: Fetch dashboard metrics (security_rating, bugs, coverage, etc.); issue list & dashboard link in reports
+  - **Report improvements**: All detail sections render even when no findings; show exact CLI command per check
+  - **Bug fixes**: Scope resolver no longer requires dirs to exist at CWD; gitleaks trailing space removed
+  - **Cleanup**: Removed dead code (coverage/file-size gates, hardcoded rules, stub creation)
+
 ### Near-term
 - Community feedback and bug fixes
 - Documentation improvements and tutorials
 - Performance optimization (token efficiency, parallel execution)
 - Additional cloud platform skill integrations (GCP, AWS, Azure)
+- GitHub Actions workflow template for quality gates (CI setup)
 
 ### Future
 - Visual workflow builder UI
