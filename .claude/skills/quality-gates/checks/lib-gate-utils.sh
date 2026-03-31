@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # lib-gate-utils.sh — Shared utilities sourced by all gate check scripts.
 # Provides: resolve_base_sha, read_config_value, read_config_array,
-#           read_profile_gates, print_status, check_tool_installed
+#           print_status, check_tool_installed
 
 readonly _GATE_CONFIG=".quality-gates/config.yaml"
 
@@ -9,6 +9,57 @@ readonly _GATE_CONFIG=".quality-gates/config.yaml"
 _LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib-env-loader.sh
 source "$_LIB_DIR/lib-env-loader.sh"
+
+# _ensure_yq — auto-install yq if missing. yq is needed for reliable YAML parsing;
+# without it the grep/awk fallback is used but yq is strongly preferred.
+# Silently skips if no supported package manager is found.
+_ensure_yq() {
+  command -v yq &>/dev/null && return 0
+
+  local os
+  os="$(uname -s 2>/dev/null)"
+  echo "[quality-gates] yq not found — attempting auto-install..." >&2
+
+  case "$os" in
+    Darwin)
+      if command -v brew &>/dev/null; then
+        brew install yq >/dev/null 2>&1 && echo "[quality-gates] yq installed via brew." >&2 && return 0
+      fi
+      ;;
+    Linux)
+      # Try apt-get (Debian/Ubuntu)
+      if command -v apt-get &>/dev/null; then
+        sudo apt-get install -y yq >/dev/null 2>&1 && echo "[quality-gates] yq installed via apt-get." >&2 && return 0
+      fi
+      # Try snap
+      if command -v snap &>/dev/null; then
+        sudo snap install yq >/dev/null 2>&1 && echo "[quality-gates] yq installed via snap." >&2 && return 0
+      fi
+      # Try pip as last resort
+      if command -v pip3 &>/dev/null; then
+        pip3 install yq --quiet && echo "[quality-gates] yq installed via pip3." >&2 && return 0
+      fi
+      ;;
+    MINGW*|MSYS*|CYGWIN*)
+      # Windows Git Bash / MSYS2
+      if command -v winget &>/dev/null; then
+        winget install --id mikefarah.yq -e --silent && echo "[quality-gates] yq installed via winget." >&2 && return 0
+      fi
+      if command -v choco &>/dev/null; then
+        choco install yq -y --no-progress >/dev/null 2>&1 && echo "[quality-gates] yq installed via choco." >&2 && return 0
+      fi
+      ;;
+  esac
+
+  echo "[quality-gates] Could not auto-install yq — using grep/awk fallback." >&2
+  return 1
+}
+
+# Run yq auto-install once when this lib is sourced (guarded by flag to avoid re-runs)
+if [ -z "${_GATE_YQ_CHECKED:-}" ]; then
+  _GATE_YQ_CHECKED=1
+  _ensure_yq
+fi
 
 # resolve_run_mode — auto-detect execution context.
 # Returns: pre-commit | pre-push | pr | ci | diff | full
@@ -120,42 +171,35 @@ read_config_array() {
     yq e ".${key}[]" "$_GATE_CONFIG" 2>/dev/null | grep -v '^null$'
   elif [ -f "$_GATE_CONFIG" ]; then
     # grep fallback: extract inline array [a, b, c] or multiline list items
+    # Use awk with -v to safely pass field name; indent-aware block extraction
+    # that stops at the next YAML key at same or lesser indentation.
     local raw
-    raw="$(grep -A20 "^${field}:" "$_GATE_CONFIG" 2>/dev/null | head -20)"
+    raw="$(awk -v field="$field" '
+      $0 ~ ("^[[:space:]]*" field ":") {
+        found = 1
+        # Count leading spaces (POSIX: no match() shorthand, use gsub trick)
+        tmp = $0; gsub(/[^ \t].*/, "", tmp); indent = length(tmp)
+        print; next
+      }
+      found {
+        # Skip blank lines without exiting
+        if ($0 ~ /^[[:space:]]*$/) { print; next }
+        # Count leading spaces of current line
+        tmp = $0; gsub(/[^ \t].*/, "", tmp); cur = length(tmp)
+        # Stop when we hit a YAML key at same or lesser indent level
+        if ($0 ~ /^[[:space:]]*[a-zA-Z_-]+:/ && cur <= indent) { exit }
+        print
+      }
+    ' "$_GATE_CONFIG" 2>/dev/null | head -30)"
     # Try inline array: field: [a, b, c]
     local inline
-    inline="$(echo "$raw" | head -1 | grep -oE '\[.*\]' | tr -d '[]' | tr ',' '\n' | sed 's/^ *//;s/ *$//')"
+    inline="$(echo "$raw" | head -1 | grep -oE '\[.*\]' | tr -d '[]' | tr ',' '\n' | sed "s/^[[:space:]]*//;s/[[:space:]]*$//;s/^['\"]//;s/['\"]$//")"
     if [ -n "$inline" ]; then
       echo "$inline"
     else
-      # Multiline list: lines starting with "  - value"
-      echo "$raw" | grep -E '^\s+-\s' | sed 's/^\s*-\s*//'
+      # Multiline list: lines starting with "  - value", strip leading whitespace/dash and quotes
+      echo "$raw" | grep -E '^[[:space:]]+-[[:space:]]' | sed "s/^[[:space:]]*-[[:space:]]*//;s/^['\"]//;s/['\"]$//"
     fi
-  fi
-}
-
-# read_profile_gates — return space-separated gate names for a named profile.
-# Usage: read_profile_gates "pre-push"
-# Falls back to the full default gate list if profile not found.
-read_profile_gates() {
-  local profile="$1"
-  local gates=""
-
-  if command -v yq &>/dev/null && [ -f "$_GATE_CONFIG" ]; then
-    gates="$(yq e ".profiles.${profile}.gates[]" "$_GATE_CONFIG" 2>/dev/null | grep -v '^null$' | tr '\n' ' ' | sed 's/ $//')"
-  elif [ -f "$_GATE_CONFIG" ]; then
-    # grep fallback: find the profile block and extract its gates inline array
-    # Use grep -A to get lines after the profile key (avoids awk range collapsing on same line)
-    local raw
-    raw="$(grep -A3 "^  ${profile}:" "$_GATE_CONFIG" 2>/dev/null | grep 'gates:' | head -1)"
-    gates="$(echo "$raw" | grep -oE '\[.*\]' | tr -d '[]' | tr ',' ' ' | sed 's/  */ /g;s/^ //;s/ $//')"
-  fi
-
-  if [ -n "$gates" ]; then
-    echo "$gates"
-  else
-    # Profile not found — return default full gate list
-    echo "secrets deps sast file-size coverage sonar dast"
   fi
 }
 

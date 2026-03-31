@@ -48,9 +48,7 @@ thresholds:
 
 # ── Trivy (dependency scanning) ───────────────────────────────────────────────
 trivy:
-  severity:
-    - HIGH
-    - CRITICAL
+  severity: "CRITICAL,HIGH"   # scalar — read_config_value expects comma-separated string
   ignore_unfixed: true
   ignore_file: ""       # Path to .trivyignore (e.g. .trivyignore). Leave empty to skip.
 
@@ -72,15 +70,24 @@ gitleaks:
   config_path: ""    # Override config search order. Leave empty for auto-detect.
   log_opts: ""       # Extra git log options passed to gitleaks detect (e.g. --all)
 
-# ── Nuclei (DAST) ─────────────────────────────────────────────────────────────
-nuclei:
-  severity:
-    - critical
-    - high
-    - medium
-    - low
-    - info
-  block_severity: high   # Block gate on: critical | high (default) | medium
+# ── SonarQube ─────────────────────────────────────────────────────────────────
+# Credentials via env only — NEVER hardcode token here.
+#   SONAR_HOST_URL    → overrides sonar.host_url
+#   SONAR_TOKEN       → always from env (doctor warns if set here)
+#   SONAR_PROJECT_KEY → overrides sonar.project_key
+sonar:
+  host_url: ""         # e.g. https://sonarqube.example.com
+  project_key: ""      # e.g. my-project
+  token: ""            # LEAVE EMPTY — use SONAR_TOKEN env var
+  # Scan properties (sources, exclusions, etc.) go in sonar-project.properties
+
+# ── DAST targets ──────────────────────────────────────────────────────────────
+# Targets are declared in endpoints_file — one URL per line.
+# Env override: QUALITY_GATES_DAST_LOCAL=1 → run outside CI
+dast:
+  endpoints_file: .quality-gates/endpoints.txt   # One URL per line
+  allow_local: false   # Set true to run DAST outside CI (or QUALITY_GATES_DAST_LOCAL=1)
+  block_severity: high  # Block gate on: critical | high (default) | medium
   tags:
     - owasp
     - sqli
@@ -92,52 +99,12 @@ nuclei:
     - exposure
     - misconfig
     - cve
-  rate_limit: 50     # Requests per second
-
-# ── SonarQube ─────────────────────────────────────────────────────────────────
-# Credentials via env only — NEVER hardcode token here.
-#   SONAR_HOST_URL    → overrides sonar.host_url
-#   SONAR_TOKEN       → always from env (doctor warns if set here)
-#   SONAR_PROJECT_KEY → overrides sonar.project_key
-sonar:
-  host_url: ""         # e.g. https://sonarqube.example.com
-  project_key: ""      # e.g. my-project
-  token: ""            # LEAVE EMPTY — use SONAR_TOKEN env var
-  sources: src/
-  exclusions: "**/node_modules/**,**/dist/**,**/__pycache__/**,**/migrations/**,**/*.test.*,**/*_test.*,**/*_spec.*"
-
-# ── DAST targets ──────────────────────────────────────────────────────────────
-# Targets are declared in endpoints_file — one URL per line.
-# Env override: QUALITY_GATES_DAST_LOCAL=1 → run outside CI
-dast:
-  endpoints_file: .quality-gates/endpoints.txt   # One URL per line
-  allow_local: false   # Set true to run DAST outside CI (or QUALITY_GATES_DAST_LOCAL=1)
-  tags:
-    - owasp
-    - sqli
-    - xss
-  severity:
-    - high
-    - critical
 
 # ── Extra ignore patterns ─────────────────────────────────────────────────────
 # Appended to scope.exclude and applied to all tools.
 ignore:
   paths: []              # e.g. ["**/generated/**", "**/vendor/**"]
   secrets_allowlist: []  # gitleaks allowlist rule IDs to suppress
-
-# ── Runtime profiles ──────────────────────────────────────────────────────────
-# Use with: quality-gates run --profile <name>
-# Each profile lists which gates to run. Unlisted gates are skipped.
-profiles:
-  pre-commit:
-    gates: [secrets]
-  pre-push:
-    gates: [secrets, sast, deps]
-  ci:
-    gates: [secrets, deps, sast, coverage, sonar, dast]
-  default:
-    gates: [secrets, deps, sast, file-size, coverage, sonar, dast]
 
 # ── Report storage ─────────────────────────────────────────────────────────────
 reports:

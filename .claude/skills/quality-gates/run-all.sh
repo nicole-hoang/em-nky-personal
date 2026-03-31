@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
 # run-all.sh — Orchestrate all quality gate checks in order.
-# Usage: run-all.sh [--check <gate>] [--no-block] [--json] [--output-dir <path>]
-#                   [--profile <name>] [--list-profiles]
+# Usage: run-all.sh [--check <gate>] [--no-block] [--json] [--output-dir <path>] [--mode <mode>]
 # Exit codes: 0=all pass, 1=hard block, 2=warnings only
 # POSIX/bash 3.2 compatible (macOS default shell)
 
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CHECKS_DIR="$SKILL_DIR/checks"
 
-# Source lib-gate-utils for read_config_value, read_profile_gates, .env loading
+# Source lib-gate-utils for read_config_value, .env loading
 # shellcheck source=checks/lib-gate-utils.sh
 source "$CHECKS_DIR/lib-gate-utils.sh"
 
@@ -17,19 +16,15 @@ SINGLE_GATE=""
 NO_BLOCK=false
 JSON_OUTPUT=false
 OUTPUT_DIR=".quality-gates/reports"
-PROFILE=""
-LIST_PROFILES=false
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --check)          SINGLE_GATE="$2"; shift 2 ;;
-    --no-block)       NO_BLOCK=true; shift ;;
-    --json)           JSON_OUTPUT=true; shift ;;
-    --output-dir)     OUTPUT_DIR="$2"; shift 2 ;;
-    --profile)        PROFILE="$2"; shift 2 ;;
-    --list-profiles)  LIST_PROFILES=true; shift ;;
-    --mode)           QUALITY_GATES_MODE="$2"; export QUALITY_GATES_MODE; shift 2 ;;
-    *)                shift ;;
+    --check)      SINGLE_GATE="$2"; shift 2 ;;
+    --no-block)   NO_BLOCK=true; shift ;;
+    --json)       JSON_OUTPUT=true; shift ;;
+    --output-dir) OUTPUT_DIR="$2"; shift 2 ;;
+    --mode)       QUALITY_GATES_MODE="$2"; export QUALITY_GATES_MODE; shift 2 ;;
+    *)            shift ;;
   esac
 done
 
@@ -91,21 +86,6 @@ assert_setup_complete() {
   fi
 }
 
-# ── List profiles ─────────────────────────────────────────────────────────────
-if [ "$LIST_PROFILES" = "true" ]; then
-  CONFIG_FILE=".quality-gates/config.yaml"
-  echo "Available profiles:"
-  if command -v yq &>/dev/null && [ -f "$CONFIG_FILE" ]; then
-    yq e '.profiles | keys | .[]' "$CONFIG_FILE" 2>/dev/null | while IFS= read -r p; do
-      gates="$(read_profile_gates "$p")"
-      printf '  %-16s %s\n' "$p" "$gates"
-    done
-  else
-    echo "  (yq required to list profiles — brew install yq)"
-  fi
-  exit 0
-fi
-
 mkdir -p "$OUTPUT_DIR"
 
 # ── Run ID and raw output directory ───────────────────────────────────────────
@@ -117,20 +97,8 @@ fi
 export QUALITY_GATES_RUN_DIR="${OUTPUT_DIR}/raw/${QUALITY_GATES_RUN_ID}"
 mkdir -p "$QUALITY_GATES_RUN_DIR"
 
-# ── Resolve gate list from profile or use default order ───────────────────────
-# Default ordered gate list (space-separated for bash 3.2 compat)
-DEFAULT_GATES="secrets deps sast file-size coverage sonar dast"
-
-if [ -n "$PROFILE" ]; then
-  GATES="$(read_profile_gates "$PROFILE")"
-  if [ "$GATES" = "secrets deps sast file-size coverage sonar dast" ] && ! grep -q "^profiles:" ".quality-gates/config.yaml" 2>/dev/null; then
-    echo "⚠️  Profile '$PROFILE' not found in config — using default gate list" >&2
-  else
-    echo "▶ Profile: $PROFILE"
-  fi
-else
-  GATES="$DEFAULT_GATES"
-fi
+# ── Gate list (fixed order) ───────────────────────────────────────────────────
+GATES="secrets deps sast file-size coverage sonar dast"
 
 # is_gate_enabled — check gates.<gate>.enabled in config (default: true).
 is_gate_enabled() {

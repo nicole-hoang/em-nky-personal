@@ -120,21 +120,15 @@ agentic-development-framework/
 - **Business Analysis**: ba (FSD + use cases), test-cases (TC generation + export)
 - **Workflow Tools**: cook, research, scout, payment-integration
 
-**quality-gates skill** (`.claude/skills/quality-gates/`) — Latest improvements (2026-03-30):
-- Gates: secrets (gitleaks), deps (trivy), sast (semgrep), dast (nuclei), coverage, file-size, sonar
+**quality-gates skill v1** (`.claude/skills/quality-gates/`) — Production release (2026-03-31):
+- Gates: secrets (gitleaks), deps (trivy), sast (semgrep), dast (nuclei), coverage, file-size, sonar (opt-in)
 - Config: `.quality-gates/config.yaml` (created by `/quality-gates setup`)
-- Scripts: `install.sh`, `run-all.sh`, `report.sh`, `config.sh`, `setup/setup-all.sh`, `setup/setup-hooks.sh`, `setup/generate-config.sh`
-- Templates: `gitleaks.toml`, `quality-gates-config.yaml`, `pre-commit-hook.sh`, `pre-push-hook.sh`
-- Execution modes: pre-commit, pre-push, pr, ci, diff, full (mode-aware baseline scanning)
-- Output: Isolated raw directories per run (`raw/{run-id}/`) for better test reproducibility
-- Catalogs: 4 reference docs for semgrep rulesets, SonarQube properties, nuclei templates, gitleaks rules
-- **Recent fixes & improvements:**
-  - Semgrep config now driven by `semgrep.rulesets` from config; auto-prepends `p/auto` for stack-aware detection
-  - DAST scan scope hardcoded (`critical,high,medium,low,info`), only `dast.block_severity` configurable
-  - SonarQube now fetches dashboard metrics & issues list; PR decoration support
-  - Reports render all detail sections even when no findings; show exact CLI command for each check
-  - Scope resolver fixed: reads config dirs without requiring CWD to exist
-  - Secrets check fixed: removed trailing space in gitleaks log options
+- Scripts: `install.sh`, `run-all.sh`, `report.sh`, `setup/setup-all.sh`, `setup/setup-hooks.sh`, `setup/generate-config.sh`, `setup/setup-sonar.sh`
+- Templates: `gitleaks.toml`, `quality-gates-config.yaml`, `sonar-project.properties`, `pre-commit-hook.sh`, `pre-push-hook.sh`
+- References: `setup-wizard.md`, `nuclei-templates-catalog.md`, `sonar-properties-reference.md`, `gitleaks-rules-reference.md`
+- Execution modes: pre-commit, pre-push, pr, ci, diff, full (auto-detected from env)
+- Setup wizard: stack-aware — infers exclude patterns, selects nuclei tags, composes gitleaks.toml + sonar-project.properties per detected stack
+- Removed: profiles feature, config validate/doctor, zombie config fields (nuclei block, dast.severity, sonar.sources/exclusions)
 
 ### 4. Hook System (8 Core Hooks)
 

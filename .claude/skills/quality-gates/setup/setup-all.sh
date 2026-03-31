@@ -17,7 +17,6 @@ FILE_MAX_LOC="200"
 SCOPE_INCLUDE="src/,app/,lib/"
 SCOPE_EXCLUDE=""
 GATES="secrets,sast,deps,coverage,file-size"
-SEMGREP_RULESETS=""
 SONAR_HOST="${SONAR_HOST_URL:-}"
 SONAR_PROJECT_KEY=""
 ENABLE_SEMGREP=false
@@ -35,10 +34,8 @@ while [ $# -gt 0 ]; do
     --file-max-loc=*)     FILE_MAX_LOC="${1#--file-max-loc=}"; shift ;;
     --scope=*)            SCOPE_INCLUDE="${1#--scope=}"; shift ;;
     --gates=*)            GATES="${1#--gates=}"; shift ;;
-    --semgrep-rulesets=*) SEMGREP_RULESETS="${1#--semgrep-rulesets=}"; shift ;;
     --sonar-host=*)       SONAR_HOST="${1#--sonar-host=}"; export SONAR_HOST_URL="$SONAR_HOST"; shift ;;
     --sonar-project-key=*)SONAR_PROJECT_KEY="${1#--sonar-project-key=}"; shift ;;
-    --setup-semgrep)      ENABLE_SEMGREP=true; shift ;;
     --setup-dast)         ENABLE_DAST=true; shift ;;
     --setup-hooks)        INSTALL_HOOKS=true; shift ;;
     *)                    shift ;;
@@ -110,7 +107,6 @@ mkdir -p "$QG_DIR"
 
 GEN_FLAGS="--non-interactive --coverage=${COVERAGE} --file-max-loc=${FILE_MAX_LOC} --scope=${SCOPE_INCLUDE} --gates=${GATES}"
 [ -n "$STACKS" ]           && GEN_FLAGS="$GEN_FLAGS --stacks=${STACKS}"
-[ -n "$SEMGREP_RULESETS" ] && GEN_FLAGS="$GEN_FLAGS --semgrep-rulesets=${SEMGREP_RULESETS}"
 [ -n "$SCOPE_EXCLUDE" ]    && GEN_FLAGS="$GEN_FLAGS --scope-exclude=${SCOPE_EXCLUDE}"
 [ "$FORCE" = "true" ]      && GEN_FLAGS="$GEN_FLAGS --force"
 
@@ -126,22 +122,20 @@ fi
 
 inject_if_absent "$GITLEAKS_TARGET" "$GITLEAKS_TEMPLATE"
 
-# ── Step 4: Semgrep setup ──────────────────────────────────────────────────────
+# ── Step 4: SAST (semgrep) enable/disable ─────────────────────────────────────
 
 if [ "$NON_INTERACTIVE" = "true" ]; then
-  SETUP_SEMGREP_CHOICE="N"
-  [ "$ENABLE_SEMGREP" = "true" ] && SETUP_SEMGREP_CHOICE="y"
+  SAST_CHOICE="y"
+  [ "$ENABLE_SEMGREP" = "true" ] || SAST_CHOICE="N"
 else
-  SETUP_SEMGREP_CHOICE=$(prompt "Set up semgrep custom rules directory? (y/N)" "N")
+  SAST_CHOICE=$(prompt "Enable SAST gate (semgrep --config auto)? (Y/n)" "Y")
 fi
 
-if [[ "$SETUP_SEMGREP_CHOICE" =~ ^[Yy]$ ]]; then
-  FORCE_FLAG=""
-  [ "$FORCE" = "true" ] && FORCE_FLAG="--force"
-  bash "$SKILL_DIR/setup/setup-semgrep.sh" $FORCE_FLAG
-  CONFIGURED_FILES="${CONFIGURED_FILES} .semgrep/"
+if [[ "$SAST_CHOICE" =~ ^[Nn]$ ]]; then
+  GATES=$(echo "$GATES" | sed 's/,sast//g; s/sast,//g; s/^sast$//g')
+  SKIPPED_SETUPS="${SKIPPED_SETUPS} sast"
 else
-  SKIPPED_SETUPS="${SKIPPED_SETUPS} semgrep-custom-rules"
+  print_status "setup" "ok" "SAST enabled (semgrep auto)"
 fi
 
 # ── Step 5: SonarQube setup (conditional) ─────────────────────────────────────

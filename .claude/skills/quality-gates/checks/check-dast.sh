@@ -43,8 +43,15 @@ SCAN_SEVERITY="critical,high,medium,low,info"
 BLOCK_SEVERITY="$(read_config_value "dast.block_severity")"
 BLOCK_SEVERITY="${BLOCK_SEVERITY:-high}"
 
-# Read tags from config or use broad defaults for good web app coverage
-TAGS="$(read_config_value "dast.tags")"
+# Read tags from config — supports both YAML list and scalar "a,b,c" string.
+# 1. Try read_config_array (handles YAML list + inline [a,b,c]), join to CSV.
+# 2. If empty (plain scalar string), fall back to read_config_value.
+# 3. Normalize: strip spaces around commas so nuclei -tags gets clean CSV.
+TAGS="$(read_config_array "dast.tags" | tr '\n' ',' | sed 's/,$//')"
+if [ -z "$TAGS" ]; then
+  TAGS="$(read_config_value "dast.tags")"
+fi
+TAGS="$(echo "$TAGS" | tr -d ' ')"  # strip spaces
 TAGS="${TAGS:-owasp,sqli,xss,ssrf,rce,lfi,auth-bypass,exposure,misconfig,cve}"
 TAGS_FLAG="-tags $TAGS"
 

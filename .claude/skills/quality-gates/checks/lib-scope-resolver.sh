@@ -1,41 +1,20 @@
 #!/usr/bin/env bash
-# lib-scope-resolver.sh — Resolve scan scope (includes/excludes) for quality gate tools.
+# lib-scope-resolver.sh — Resolve scan scope (excludes) for quality gate tools.
 # Sourced by all check scripts.
 #
-# Precedence (high → low):
-#   1. .quality-gates/config.yaml  scope.include / scope.exclude
+# Scope strategy: always scan from root (.) and control what is excluded.
+#
+# Exclude sources (merged, deduped):
+#   1. .quality-gates/config.yaml  scope.exclude
 #   2. .gitignore patterns (dir-level entries only)
 #   3. Stack-default excludes (node_modules, dist, etc.)
 #   4. Hardcoded safety fallbacks (always excluded)
 
 readonly QG_CONFIG=".quality-gates/config.yaml"
 
-# resolve_scan_includes — return directories to scan (one per line, deduped)
+# resolve_scan_includes — always returns "." (scan from root)
 resolve_scan_includes() {
-  local includes=()
-
-  # 1. From config.yaml scope.include — include configured dirs even if they don't
-  #    exist yet (find skips missing dirs safely). Only fall through to auto-detect
-  #    when config has no scope.include entries at all.
-  local config_has_includes=false
-  if [ -f "$QG_CONFIG" ]; then
-    while IFS= read -r dir; do
-      if [ -n "$dir" ]; then
-        config_has_includes=true
-        includes+=("$dir")
-      fi
-    done < <(read_config_array "scope.include")
-  fi
-
-  # 2. Fallback: auto-detect only when config has no scope.include defined
-  if [ "$config_has_includes" = "false" ]; then
-    if [ -f package.json ] || [ -f requirements.txt ] || [ -f pyproject.toml ]; then
-      for d in src app lib; do [ -d "$d" ] && includes+=("$d"); done
-    fi
-    [ ${#includes[@]} -eq 0 ] && includes+=(".")
-  fi
-
-  printf '%s\n' "${includes[@]}" | sort -u
+  echo "."
 }
 
 # resolve_scan_excludes — return merged exclude patterns (one per line, deduped)

@@ -50,14 +50,16 @@ First public release. Includes full agent orchestration, skills library, hook sy
 ## Roadmap
 
 ### Completed Since v0.0.1
-- **quality-gates skill** (2026-03-28): Language-agnostic security and quality gates wrapping gitleaks, trivy, semgrep, nuclei, SonarQube, and file-size checks. CI/CD-ready with git hook integration.
-- **quality-gates v0.0.2 improvements** (2026-03-30):
-  - **Semgrep redesign**: Config-driven rulesets (fallback to `auto`); auto-prepends `p/auto` for stack-aware detection
-  - **DAST scope fix**: Hardcoded scan severity (`critical,high,medium,low,info`); only `dast.block_severity` configurable
-  - **SonarQube enhancements**: Fetch dashboard metrics (security_rating, bugs, coverage, etc.); issue list & dashboard link in reports
-  - **Report improvements**: All detail sections render even when no findings; show exact CLI command per check
-  - **Bug fixes**: Scope resolver no longer requires dirs to exist at CWD; gitleaks trailing space removed
-  - **Cleanup**: Removed dead code (coverage/file-size gates, hardcoded rules, stub creation)
+- **quality-gates skill v1** (2026-03-31): Language-agnostic security and quality gates — production-ready release.
+  - **Gates**: secrets (gitleaks), deps (trivy), sast (semgrep), dast (nuclei), coverage, file-size, sonar (opt-in)
+  - **Setup wizard**: 7-step Claude-executed wizard; reads project docs, infers stack excludes, asks SonarQube/DAST/hooks; generates config, gitleaks.toml, sonar-project.properties per stack
+  - **Stack-aware config**: nuclei tags auto-selected from stack signals; gitleaks rules + allowlists composed per detected patterns; sonar-project.properties augmented with stack-specific coverage paths
+  - **SonarQube**: API-based profile assignment (Sonar way Recommended); fetches dashboard metrics & issues list; PR decoration support
+  - **Run modes**: pre-commit, pre-push, pr, ci, diff, full — auto-detected from env
+  - **DAST**: nuclei with configurable tags, block_severity, endpoints.txt; CI-only by default
+  - **Reports**: isolated raw dir per run; all sections render even with no findings; exact CLI command shown per check
+  - **CI/CD**: git hook integration (pre-commit secrets, pre-push sast+deps); JSON output mode for machine consumption
+  - **Cleanup**: removed profiles feature, config validate/doctor, zombie config fields (nuclei section, dast.severity, sonar.sources/exclusions); leaned SKILL.md commands
 
 ### Near-term
 - Community feedback and bug fixes

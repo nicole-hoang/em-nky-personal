@@ -16,12 +16,7 @@ OUTFILE="$RAW_DIR/sast-report.json"
 
 BASE="$(resolve_base_sha)"
 
-# Rulesets from config — p/auto is always included by generate-config.sh.
-RULESETS=()
-while IFS= read -r ruleset; do
-  [ -n "$ruleset" ] && RULESETS+=("--config" "$ruleset")
-done < <(read_config_array "semgrep.rulesets")
-[ ${#RULESETS[@]} -eq 0 ] && RULESETS=("--config" "auto")
+RULESETS=("--config" "auto")
 
 # Build exclude flags
 EXCLUDE_FLAGS=()
@@ -75,11 +70,27 @@ esac
 
 [ ${#SCAN_TARGETS[@]} -eq 0 ] && SCAN_TARGETS+=(".")
 
-# Record exact command for debug reference
-printf 'semgrep %s --json --output "%s" --quiet %s\n' \
-  "$(printf '%s ' "${RULESETS[@]}" "${BASELINE_FLAG[@]}" "${EXCLUDE_FLAGS[@]}" "${EXTRA_ARGS[@]}")" \
-  "$OUTFILE" \
-  "$(printf '%s ' "${SCAN_TARGETS[@]}")" > "$RAW_DIR/sast.cmd"
+# Record exact command for debug reference — quote glob patterns so copy-paste is shell-safe
+_cmd_log='semgrep'
+for _a in "${RULESETS[@]}" "${BASELINE_FLAG[@]}" "${EXTRA_ARGS[@]}"; do
+  _cmd_log="$_cmd_log $_a"
+done
+_exclude_next=false
+for _a in "${EXCLUDE_FLAGS[@]}"; do
+  if [ "$_exclude_next" = "true" ]; then
+    _cmd_log="$_cmd_log '$_a'"    # glob pattern — quoted
+    _exclude_next=false
+  else
+    _cmd_log="$_cmd_log $_a"      # --exclude flag
+    _exclude_next=true
+  fi
+done
+_cmd_log="$_cmd_log --json --output \"$OUTFILE\" --quiet"
+for _a in "${SCAN_TARGETS[@]}"; do
+  _cmd_log="$_cmd_log $_a"
+done
+printf '%s\n' "$_cmd_log" > "$RAW_DIR/sast.cmd"
+unset _cmd_log _a _exclude_next
 
 semgrep \
   "${RULESETS[@]}" \

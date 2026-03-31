@@ -9,17 +9,15 @@ source "$SKILL_DIR/checks/lib-gate-utils.sh"
 
 # ── Defaults ──────────────────────────────────────────────────────────────────
 STACKS=""
-SEMGREP_RULESETS=""
 COVERAGE=80
 FILE_MAX_LOC=200
-SCOPE_INCLUDE="src/"
 SCOPE_EXCLUDE=""
 GATES="secrets,sast,deps,coverage,file-size"
-SONAR_COVERAGE_PATH=""
-SONAR_SOURCES="src/"
-SONAR_PROFILE=""
-SONAR_COVERAGE_EXCLUSIONS=""
-SONAR_CPD_EXCLUSIONS=""
+SONAR_HOST_URL=""
+SONAR_PROJECT_KEY=""
+DAST_TAGS="owasp,sqli,xss"
+DAST_BLOCK_SEVERITY="high"
+DAST_ALLOW_LOCAL="false"
 FORCE=false
 DRY_RUN=false
 NON_INTERACTIVE=false
@@ -31,16 +29,16 @@ while [ $# -gt 0 ]; do
     --force)                       FORCE=true; shift ;;
     --dry-run)                     DRY_RUN=true; shift ;;
     --stacks=*)                    STACKS="${1#--stacks=}"; shift ;;
-    --semgrep-rulesets=*)          SEMGREP_RULESETS="${1#--semgrep-rulesets=}"; shift ;;
     --coverage=*)                  COVERAGE="${1#--coverage=}"; shift ;;
     --file-max-loc=*)              FILE_MAX_LOC="${1#--file-max-loc=}"; shift ;;
-    --scope=*)                     SCOPE_INCLUDE="${1#--scope=}"; shift ;;
+    --exclude=*)                   SCOPE_EXCLUDE="${1#--exclude=}"; shift ;;
     --gates=*)                     GATES="${1#--gates=}"; shift ;;
-    --sonar-coverage-path=*)       SONAR_COVERAGE_PATH="${1#--sonar-coverage-path=}"; shift ;;
-    --sonar-sources=*)             SONAR_SOURCES="${1#--sonar-sources=}"; shift ;;
-    --sonar-profile=*)             SONAR_PROFILE="${1#--sonar-profile=}"; shift ;;
-    --sonar-coverage-exclusions=*) SONAR_COVERAGE_EXCLUSIONS="${1#--sonar-coverage-exclusions=}"; shift ;;
-    --sonar-cpd-exclusions=*)      SONAR_CPD_EXCLUSIONS="${1#--sonar-cpd-exclusions=}"; shift ;;
+    --sonar-host-url=*)            SONAR_HOST_URL="${1#--sonar-host-url=}"; shift ;;
+    --sonar-project-key=*)         SONAR_PROJECT_KEY="${1#--sonar-project-key=}"; shift ;;
+    --dast-tags=*)                 DAST_TAGS="${1#--dast-tags=}"; shift ;;
+    --dast-block-severity=*)       DAST_BLOCK_SEVERITY="${1#--dast-block-severity=}"; shift ;;
+    --dast-allow-local)            DAST_ALLOW_LOCAL="true"; shift ;;
+    --dast-allow-local=*)          DAST_ALLOW_LOCAL="${1#--dast-allow-local=}"; shift ;;
     *)                             shift ;;
   esac
 done
@@ -51,31 +49,9 @@ FILE_MAX_LOC="${FILE_MAX_LOC//[^0-9]/}"
 [ -z "$COVERAGE" ]     && COVERAGE=80
 [ -z "$FILE_MAX_LOC" ] && FILE_MAX_LOC=200
 
-# p/auto is always included as the base ruleset — detects stack and picks rules.
-# User can add extra rulesets via --semgrep-rulesets (e.g. p/secrets,p/owasp-top-ten).
-if [ -z "$SEMGREP_RULESETS" ]; then
-  SEMGREP_RULESETS="p/auto"
-else
-  # Prepend p/auto if not already present
-  echo "$SEMGREP_RULESETS" | grep -qE '(^|,)p/auto(,|$)' || SEMGREP_RULESETS="p/auto,${SEMGREP_RULESETS}"
-fi
-
 # ── Build YAML sections ────────────────────────────────────────────────────────
 
-# scope.include — from comma-separated SCOPE_INCLUDE
-build_include_yaml() {
-  local yaml=""
-  local IFS_SAVE="$IFS"
-  IFS=','
-  for d in $SCOPE_INCLUDE; do
-    d="$(echo "$d" | tr -d ' ')"
-    [ -n "$d" ] && yaml="${yaml}    - ${d}"$'\n'
-  done
-  IFS="$IFS_SAVE"
-  echo "$yaml"
-}
-
-# scope.exclude — always add sensible defaults + user extras
+# scope.exclude — sensible defaults + user extras via --exclude flag
 build_exclude_yaml() {
   local yaml=""
   if [ -n "$SCOPE_EXCLUDE" ]; then
@@ -92,19 +68,6 @@ build_exclude_yaml() {
   yaml="${yaml}"'    - "**/__pycache__/**"'$'\n'
   yaml="${yaml}"'    - "**/*.test.*"'$'\n'
   yaml="${yaml}"'    - "**/migrations/**"'$'\n'
-  echo "$yaml"
-}
-
-# semgrep rulesets as YAML list
-build_semgrep_rulesets_yaml() {
-  local yaml=""
-  local IFS_SAVE="$IFS"
-  IFS=','
-  for r in $SEMGREP_RULESETS; do
-    r="$(echo "$r" | tr -d ' ')"
-    [ -n "$r" ] && yaml="${yaml}  - ${r}"$'\n'
-  done
-  IFS="$IFS_SAVE"
   echo "$yaml"
 }
 
@@ -126,55 +89,45 @@ build_gates_yaml() {
   echo "$yaml"
 }
 
-# SonarQube section (only if coverage path or profile set)
+# SonarQube section — only connection params (scan config goes in sonar-project.properties)
 build_sonar_yaml() {
   local yaml=""
-  [ -z "$SONAR_COVERAGE_PATH" ] && [ -z "$SONAR_PROFILE" ] && return 0
+  [ -z "$SONAR_HOST_URL" ] && [ -z "$SONAR_PROJECT_KEY" ] && return 0
 
   yaml="sonar:"$'\n'
-  [ -n "$SONAR_SOURCES" ]    && yaml="${yaml}  sources: ${SONAR_SOURCES}"$'\n'
-  [ -n "$SONAR_COVERAGE_PATH" ] && yaml="${yaml}  coverage_path: ${SONAR_COVERAGE_PATH}"$'\n'
-  [ -n "$SONAR_PROFILE" ]    && yaml="${yaml}  quality_profile: \"${SONAR_PROFILE}\""$'\n'
-
-  if [ -n "$SONAR_COVERAGE_EXCLUSIONS" ]; then
-    yaml="${yaml}  coverage_exclusions:"$'\n'
-    local IFS_SAVE="$IFS"
-    IFS=','
-    for e in $SONAR_COVERAGE_EXCLUSIONS; do
-      e="$(echo "$e" | tr -d ' ')"
-      [ -n "$e" ] && yaml="${yaml}    - \"${e}\""$'\n'
-    done
-    IFS="$IFS_SAVE"
-  fi
-
-  if [ -n "$SONAR_CPD_EXCLUSIONS" ]; then
-    yaml="${yaml}  cpd_exclusions:"$'\n'
-    local IFS_SAVE="$IFS"
-    IFS=','
-    for e in $SONAR_CPD_EXCLUSIONS; do
-      e="$(echo "$e" | tr -d ' ')"
-      [ -n "$e" ] && yaml="${yaml}    - \"${e}\""$'\n'
-    done
-    IFS="$IFS_SAVE"
-  fi
+  [ -n "$SONAR_HOST_URL" ]    && yaml="${yaml}  host_url: ${SONAR_HOST_URL}"$'\n'
+  [ -n "$SONAR_PROJECT_KEY" ] && yaml="${yaml}  project_key: ${SONAR_PROJECT_KEY}"$'\n'
+  yaml="${yaml}  token: \"\"  # LEAVE EMPTY — use SONAR_TOKEN env var"$'\n'
 
   echo "$yaml"
 }
 
+# Build dast.tags as YAML list from comma-separated input
+build_dast_tags_yaml() {
+  local tags="$1"
+  local yaml=""
+  local IFS_SAVE="$IFS"
+  IFS=','
+  for tag in $tags; do
+    tag="$(echo "$tag" | tr -d ' ')"
+    [ -n "$tag" ] && yaml="${yaml}    - ${tag}"$'\n'
+  done
+  IFS="$IFS_SAVE"
+  echo "$yaml"
+}
+
 # ── Assemble config YAML ───────────────────────────────────────────────────────
-INCLUDE_YAML="$(build_include_yaml)"
 EXCLUDE_YAML="$(build_exclude_yaml)"
-RULESETS_YAML="$(build_semgrep_rulesets_yaml)"
 GATES_YAML="$(build_gates_yaml)"
 SONAR_YAML="$(build_sonar_yaml)"
+DAST_TAGS_YAML="$(build_dast_tags_yaml "$DAST_TAGS")"
 
 GENERATED_YAML="# ADF Quality Gates — project config
 # Generated by /quality-gates setup
 # Stacks: ${STACKS:-unknown}
 
 scope:
-  include:
-${INCLUDE_YAML}  exclude:
+  exclude:
 ${EXCLUDE_YAML}
 thresholds:
   coverage: ${COVERAGE}
@@ -187,11 +140,13 @@ trivy:
 semgrep:
   severity: ERROR
   changed_files_only: true
-  rulesets:
-${RULESETS_YAML}
+
 dast:
-  tags: owasp,sqli,xss
-  block_severity: high
+  tags:
+${DAST_TAGS_YAML}
+  block_severity: ${DAST_BLOCK_SEVERITY}
+  allow_local: ${DAST_ALLOW_LOCAL}
+  endpoints_file: .quality-gates/endpoints.txt
 
 gates:
 ${GATES_YAML}

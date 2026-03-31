@@ -30,46 +30,53 @@
   - Also check: `tsconfig.json`, `.env`, `migrations/`, `generated/`
   - Proceed to Step 2
 
+After reading project context, **infer extra exclude patterns** based on detected stack/tooling:
+
+| Detected | Add to `--exclude` |
+|----------|--------------------|
+| Next.js / Vite / Webpack | `.next/`, `out/`, `build/`, `.turbo/` |
+| Storybook | `.storybook/`, `storybook-static/` |
+| Generated code (prisma, graphql-codegen, openapi) | `**/generated/**`, `**/*.generated.*` |
+| Go | `vendor/` |
+| Python (venv, poetry) | `.venv/`, `__pycache__/`, `*.pyc` |
+| Java / Gradle / Maven | `target/`, `.gradle/`, `build/` |
+| Terraform / Pulumi | `.terraform/`, `*.tfstate*` |
+| iOS / macOS | `Pods/`, `DerivedData/`, `*.xcworkspace/` |
+| Android | `.gradle/`, `build/`, `*.apk` |
+| Monorepo (Turborepo, Nx) | `**/dist/**`, `**/.next/**`, `**/.turbo/**` |
+| Docker | `.docker/` |
+
+Collect inferred patterns as `EXTRA_EXCLUDES` — pass as `--exclude=<csv>` to generate-config.sh in Step 4. Show to user in Step 3 for confirmation.
+
 ---
 
-## Step 2: Classify archetype
-
-Identify all matching archetypes (not just one). Multi-stack: list all stacks + frameworks explicitly (e.g. "Node/NestJS/TS + Python/FastAPI + Go/chi").
-
-Use the Archetype Table (see `references/archetype-table.md`) to determine combined semgrep rulesets (additive across all stacks).
-
----
-
-## Step 3: Suggest extra semgrep rulesets (optional)
-
-**Note:** `generate-config.sh` always writes `p/auto` as the first ruleset (stack-aware, picks rules automatically).
-Extra rulesets are purely additive — only needed for deeper coverage.
-
-**Action:** Based on stack from Step 2, suggest relevant extras from `docs/semgrep-rulesets-catalog.md`
-(e.g. `p/secrets`, `p/owasp-top-ten`, `p/jwt`). No blocking question — mention suggestion, let user confirm in Step 5.
-
----
-
-## Step 4: Ask about optional gates [BLOCKING]
+## Step 2: Ask about optional gates [BLOCKING]
 
 **Never silently skip SonarQube, DAST, or hooks.** Use `AskUserQuestion` with 3 questions in one call:
 
 **Q1 — SonarQube:**
 - Header: "SonarQube" | "Would you like to enable SonarQube quality gate?"
-- "Yes, I have a server" → ask for `SONAR_HOST_URL` + `SONAR_TOKEN`, query profiles
+- "Yes, I have a server" → ask for `SONAR_HOST_URL` + `SONAR_TOKEN`; pass `--sonar-host-url=<url>` to generate-config.sh (Step 4 will also run setup-sonar.sh after config is written)
 - "No, skip for now" → disable gate in config
 
 **Q2 — DAST (nuclei):**
 - Header: "DAST scanning" | "Would you like to enable DAST (dynamic security testing with nuclei)?"
-- "Yes, enable for CI" → ask for target URL, install nuclei
-- "Yes, enable locally too" → set `dast.allow_local=true`, ask for target URL
+- "Yes, enable for CI" → pass nothing extra to generate-config.sh
+- "Yes, enable locally too" → pass `--dast-allow-local` to generate-config.sh
 - "No, skip" → disable gate in config
 
-If DAST enabled, add 2 follow-up questions to the same call:
+If DAST enabled, ask for target URL immediately after (separate `AskUserQuestion` call):
+- Header: "DAST target URL" | "Enter your staging/target URL(s) to scan (one per line):"
+- Free-text input — write each non-empty line to `.quality-gates/endpoints.txt` (create file, skip comment lines)
+- Inform user: "You can add more URLs later by editing `.quality-gates/endpoints.txt`"
+
+Then add 2 follow-up questions to the same DAST call:
 
 - **DAST Tags** — Header: "DAST scan scope"
-  - "Broad (Recommended): owasp,sqli,xss,ssrf,rce,lfi,auth-bypass,exposure,misconfig,cve"
-  - "Security-focused: owasp,sqli,xss,ssrf,rce,lfi,auth-bypass"
+  - Read `references/nuclei-templates-catalog.md` → use the Docs-Signal → Nuclei Config Mapping table to pre-select tags based on detected stack signals from Step 1
+  - Present pre-selected tags as the "Recommended" option (e.g. "Recommended for your stack: sqli,xss,ssrf,rce,lfi,auth-bypass,exposure,misconfig,cve,jwt,api")
+  - "Recommended for your stack: <pre-selected tags>"
+  - "Broad: owasp,sqli,xss,ssrf,rce,lfi,auth-bypass,exposure,misconfig,cve"
   - "Minimal: owasp,sqli,xss"
   - "Custom" → ask for comma-separated tags
 
@@ -83,12 +90,20 @@ If DAST enabled, add 2 follow-up questions to the same call:
 - "Yes, install hooks (Recommended)" → pass `--setup-hooks` to setup-all.sh
 - "No, skip hooks" → do not pass `--setup-hooks`
 
-**SonarQube profile query (if enabled):**
+**SonarQube profile assignment (if enabled):**
+1. Query available profiles per detected language:
 ```bash
 curl -s "$SONAR_HOST_URL/api/qualityprofiles/search?language=<lang>" \
      -H "Authorization: Bearer $SONAR_TOKEN"
-# prefer "Sonar way Recommended" for API/backend; else "Sonar way"
 ```
+2. Select profile name: prefer `"Sonar way Recommended"` if available, else `"Sonar way"`
+3. Assign selected profile to project via API:
+```bash
+curl -s -X POST "$SONAR_HOST_URL/api/qualityprofiles/add_project" \
+     -H "Authorization: Bearer $SONAR_TOKEN" \
+     -d "qualityProfile=<selected-profile-name>&project=<SONAR_PROJECT_KEY>&language=<lang>"
+```
+4. If assignment fails (403 = insufficient permissions, 404 = profile not found): warn user, continue without blocking setup.
 
 **Credential persistence:**
 - `sonar.host_url` → write to `.quality-gates/config.yaml` (non-sensitive)
@@ -97,33 +112,52 @@ curl -s "$SONAR_HOST_URL/api/qualityprofiles/search?language=<lang>" \
 
 ---
 
-## Step 5: Confirm with user [BLOCKING]
+## Step 3: Confirm with user [BLOCKING]
 
 Use `AskUserQuestion`:
 - Show: `Detected: <stacks + frameworks>`
 - Show: TypeScript: yes/no, ORM: yes/no, Template engine: yes/no
-- Show: proposed semgrep rulesets, coverage threshold, scope dirs
+- Show: `Extra excludes (inferred): <EXTRA_EXCLUDES csv, or "none">` — user can add/remove
+- Show: coverage threshold
 - Show: sonar: enabled/disabled, dast: enabled/disabled, hooks: yes/no
 - Options: `Apply this config` / `Customize` / `Use minimal defaults`
+- If `Customize`: ask user to provide final exclude list (pre-filled with inferred values)
 
 ---
 
-## Step 6: Generate config + persist credentials
+## Step 4: Generate config + persist credentials
 
 ```bash
 bash .claude/skills/quality-gates/setup/generate-config.sh --non-interactive \
   --stacks=<stacks> \
-  --semgrep-rulesets=<extra-rulesets-csv> \
-  --coverage=<N> --scope=<dirs> \
-  [--sonar-profile=<profile>] [--sonar-coverage-path=<path>] \
-  [--sonar-coverage-exclusions=<paths>] [--sonar-cpd-exclusions=<paths>] \
+  --coverage=<N> \
+  [--exclude=<patterns-csv>] \
+  [--gates=<gates-csv>] \
+  [--dast-tags=<tags-csv>] \
+  [--dast-block-severity=<critical|high|medium>] \
+  [--dast-allow-local] \
+  [--sonar-host-url=<url>] [--sonar-project-key=<key>] \
   [--force]
 ```
 
+**Gitleaks config (always run after generate-config.sh):**
+Read `references/gitleaks-rules-reference.md` and compose `.quality-gates/gitleaks.toml` based on stack signals from Step 1:
+- Always start with the Base Config (`[extend] useDefault = true`)
+- Add custom rules matching detected signals (internal token patterns, DB connection strings, etc.)
+- Add allowlists matching detected patterns (test dirs, CI env refs, template vars, docs dirs)
+- If no special signals detected, use the Minimal Config from the reference
+- Write to `.quality-gates/gitleaks.toml` and set `gitleaks.config_path: .quality-gates/gitleaks.toml` in config.yaml
+
+**SonarQube (if enabled):**
+Read `references/sonar-properties-reference.md` → select snippets matching detected stacks → pass as context when running setup-sonar.sh:
+```bash
+SONAR_HOST_URL=<url> SONAR_TOKEN=<token> bash .claude/skills/quality-gates/setup/setup-sonar.sh
+```
+setup-sonar.sh generates `sonar-project.properties` — after it runs, augment the file with stack-specific settings from the reference (test paths, coverage report paths, exclusions).
+
 After generating, persist credentials:
 ```
-# Non-sensitive → .quality-gates/config.yaml
-sonar.host_url, dast.endpoints_file, dast.allow_local, dast.block_severity, etc.
+# Non-sensitive → .quality-gates/config.yaml (already written by generate-config.sh)
 
 # Sensitive → append to .env (do not overwrite existing)
 SONAR_TOKEN=<token>
@@ -133,19 +167,19 @@ Ensure `.quality-gates/reports/` exists: `mkdir -p .quality-gates/reports`
 
 ---
 
-## Step 7: Setup + install validation
+## Step 5: Setup + install validation
 
 ```bash
 bash .claude/skills/quality-gates/setup/setup-all.sh --non-interactive --json \
   --stacks=<stacks> --coverage=<N> --file-max-loc=<N> \
-  --gates=<gates> [--setup-semgrep] [--setup-dast] [--setup-hooks]
+  --gates=<gates> [--setup-dast] [--setup-hooks]
 ```
 
 Parse JSON: `installed[]`, `missing[]`, `configured[]`, `skipped[]`.
 
 ---
 
-## Step 8: Install guidance (per tool in missing[])
+## Step 6: Install guidance (per tool in missing[])
 
 For each tool in `missing[]`:
 1. Explain why the gate needs it
@@ -157,7 +191,7 @@ For each tool in `missing[]`:
 
 ---
 
-## Step 9: Summary
+## Step 7: Summary
 
 Print:
 - Gates enabled and status

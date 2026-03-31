@@ -40,14 +40,30 @@ if [ -z "$PROJECT_KEY" ]; then
   print_status "sonar" "warn" "could not detect project key — using '$PROJECT_KEY' (edit $TARGET to change)"
 fi
 
-# Resolve source dirs from config or default
-SOURCES="$(read_config_value "scope.include" | tr '\n' ',' | sed 's/,$//' | tr -d ' ')"
-[ -z "$SOURCES" ] && SOURCES="src,app,lib"
+# Use repo root as sources — exclusions handle what to skip (works for monorepos)
+SOURCES="."
+
+# Build sonar.exclusions by merging template defaults with scope.exclude from config.yaml
+build_sonar_exclusions() {
+  local defaults="**/node_modules/**,**/dist/**,**/__pycache__/**,**/migrations/**,**/*.test.*,**/*_test.*,**/*_spec.*,.claude/**,skills/**"
+  local from_config
+  # read_config_array returns newline-separated values; convert to comma-separated
+  from_config="$(read_config_array "scope.exclude" 2>/dev/null | tr '\n' ',' | sed 's/,$//')"
+  if [ -n "$from_config" ]; then
+    echo "${defaults},${from_config}"
+  else
+    echo "$defaults"
+  fi
+}
+
+SONAR_EXCLUSIONS="$(build_sonar_exclusions)"
 
 if [ -f "$TEMPLATE" ]; then
   sed \
     -e "s/__PROJECT_KEY__/${PROJECT_KEY}/g" \
-    -e "s/__SOURCES__/${SOURCES}/g" \
+    -e "s/__PROJECT_NAME__/${PROJECT_KEY}/g" \
+    -e "s|__SOURCES__|${SOURCES}|g" \
+    -e "s|__SONAR_EXCLUSIONS__|${SONAR_EXCLUSIONS}|g" \
     "$TEMPLATE" > "$TARGET"
 else
   # Inline fallback if template missing
