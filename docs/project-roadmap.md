@@ -1,6 +1,6 @@
 # Agentic Development Framework - Project Roadmap
 
-**Last Updated:** 2026-03-16
+**Last Updated:** 2026-03-29
 **Current Version:** 0.0.1
 **Repository:** https://github.com/sotatek-dev/adf
 
@@ -49,11 +49,24 @@ First public release. Includes full agent orchestration, skills library, hook sy
 
 ## Roadmap
 
+### Completed Since v0.0.1
+- **quality-gates skill v1** (2026-03-31): Language-agnostic security and quality gates — production-ready release.
+  - **Gates**: secrets (gitleaks), deps (trivy), sast (semgrep), dast (nuclei), coverage, file-size, sonar (opt-in)
+  - **Setup wizard**: 7-step Claude-executed wizard; reads project docs, infers stack excludes, asks SonarQube/DAST/hooks; generates config, gitleaks.toml, sonar-project.properties per stack
+  - **Stack-aware config**: nuclei tags auto-selected from stack signals; gitleaks rules + allowlists composed per detected patterns; sonar-project.properties augmented with stack-specific coverage paths
+  - **SonarQube**: API-based profile assignment (Sonar way Recommended); fetches dashboard metrics & issues list; PR decoration support
+  - **Run modes**: pre-commit, pre-push, pr, ci, diff, full — auto-detected from env
+  - **DAST**: nuclei with configurable tags, block_severity, endpoints.txt; CI-only by default
+  - **Reports**: isolated raw dir per run; all sections render even with no findings; exact CLI command shown per check
+  - **CI/CD**: git hook integration (pre-commit secrets, pre-push sast+deps); JSON output mode for machine consumption
+  - **Cleanup**: removed profiles feature, config validate/doctor, zombie config fields (nuclei section, dast.severity, sonar.sources/exclusions); leaned SKILL.md commands
+
 ### Near-term
 - Community feedback and bug fixes
 - Documentation improvements and tutorials
 - Performance optimization (token efficiency, parallel execution)
 - Additional cloud platform skill integrations (GCP, AWS, Azure)
+- GitHub Actions workflow template for quality gates (CI setup)
 
 ### Future
 - Visual workflow builder UI

@@ -98,11 +98,11 @@ agentic-development-framework/
 **Location**: `.claude/skills/` (canonical)
 **Available in**: Claude Code AND Antigravity (via `.agent/skills/` symlinks)
 
-**Current Skills (43+ Total)**:
+**Current Skills (66+ Total)**:
 - **AI & Vision**: ai-artist, ai-multimodal, agent-browser
 - **Authentication**: better-auth
 - **Backend & Databases**: backend-development, databases
-- **Code Quality**: code-review, debug, sequential-thinking
+- **Code Quality**: code-review, debug, sequential-thinking, quality-gates
 - **Content**: copywriting, brainstorm
 - **Design & Frontend**: design-mockup-create, design-system, frontend-design, frontend-development, ui-styling, ui-ux-pro-max, web-design-guidelines
 - **DevOps**: devops, git
@@ -113,11 +113,22 @@ agentic-development-framework/
 - **MCP**: mcp-builder, mcp-management
 - **Mobile**: mobile-development
 - **Project Planning**: plan, plans-kanban
+- **Security**: quality-gates (gitleaks, trivy, semgrep, nuclei, SonarQube, file-size)
 - **Skills**: skill-creator, template-skill
 - **Testing**: web-testing
 - **Visualization**: mermaidjs-v11
 - **Business Analysis**: ba (FSD + use cases), test-cases (TC generation + export)
 - **Workflow Tools**: cook, research, scout, payment-integration
+
+**quality-gates skill v1** (`.claude/skills/quality-gates/`) — Production release (2026-03-31):
+- Gates: secrets (gitleaks), deps (trivy), sast (semgrep), dast (nuclei), coverage, file-size, sonar (opt-in)
+- Config: `.quality-gates/config.yaml` (created by `/quality-gates setup`)
+- Scripts: `install.sh`, `run-all.sh`, `report.sh`, `setup/setup-all.sh`, `setup/setup-hooks.sh`, `setup/generate-config.sh`, `setup/setup-sonar.sh`
+- Templates: `gitleaks.toml`, `quality-gates-config.yaml`, `sonar-project.properties`, `pre-commit-hook.sh`, `pre-push-hook.sh`
+- References: `setup-wizard.md`, `nuclei-templates-catalog.md`, `sonar-properties-reference.md`, `gitleaks-rules-reference.md`
+- Execution modes: pre-commit, pre-push, pr, ci, diff, full (auto-detected from env)
+- Setup wizard: stack-aware — infers exclude patterns, selects nuclei tags, composes gitleaks.toml + sonar-project.properties per detected stack
+- Removed: profiles feature, config validate/doctor, zombie config fields (nuclei block, dast.severity, sonar.sources/exclusions)
 
 ### 4. Hook System (8 Core Hooks)
 
