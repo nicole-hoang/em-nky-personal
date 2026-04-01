@@ -38,7 +38,7 @@ Instructions:
    - Summary: .claude/skills/test-cases/references/templates/test-summary-template.md
 
 2. For each use case file:
-   - Create test-cases/{module}/ directory (matching docs/usecases/ structure)
+   - Create docs/testcases/{module}/ directory (matching docs/usecases/ structure)
    - Create tc-{module}-{nnn}-{slug}.md with test scenarios:
      * At least 1 positive (happy path from main flow)
      * At least 1 negative (invalid input or unauthorized)
@@ -47,13 +47,13 @@ Instructions:
    - Assign priority based on UC priority and business criticality
    - Link back to source UC file
 
-3. Generate/update test-cases/test-summary.md:
+3. Generate/update docs/testcases/test-summary.md:
    - Coverage by module (UC count vs TC count)
    - Priority distribution
    - Type distribution
    - UC-to-TC mapping table
 
-4. If test-cases/test-config.md does not exist, create it from template:
+4. If docs/testcases/test-config.md does not exist, create it from template:
    - Template: .claude/skills/test-cases/references/templates/test-config-template.md
    - Pre-fill environment URLs, accounts, and prerequisites based on project type
    - Mark credential fields as "{see vault/env}" — never write real secrets

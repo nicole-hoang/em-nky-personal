@@ -45,10 +45,10 @@ Parse `$ARGUMENTS`:
 - Summary template: `references/templates/test-summary-template.md`
 - Input UCs: `docs/usecases/{module}/*.md`
 - Input FSD: `docs/project-fsd.md`
-- Output TCs: `test-cases/{module}/tc-{module}-{nnn}-{slug}.md`
-- Output summary: `test-cases/test-summary.md`
-- Output config: `test-cases/test-config.md` (created once on first generate, manually maintained after)
+- Output TCs: `docs/testcases/{module}/tc-{module}-{nnn}-{slug}.md`
+- Output summary: `docs/testcases/test-summary.md`
+- Output config: `docs/testcases/test-config.md` (created once on first generate, manually maintained after)
 - Config template: `references/templates/test-config-template.md`
-- Output exports: `test-cases/export/`
+- Output exports: `docs/testcases/export/`
 
 **IMPORTANT**: **Do not** start implementing code. This skill produces test case documentation only.

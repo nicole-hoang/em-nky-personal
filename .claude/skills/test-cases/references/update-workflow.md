@@ -6,7 +6,7 @@ Sync test cases with use case changes.
 
 ### 1. Compare UC and TC State
 
-Analyze alignment between `docs/usecases/` and `test-cases/`:
+Analyze alignment between `docs/usecases/` and `docs/testcases/`:
 
 - **New UCs**: UC files without corresponding TC files
 - **Orphaned TCs**: TC files referencing deleted/moved UC files
@@ -39,7 +39,7 @@ Instructions:
    - Add new scenarios if new flows added
    - Preserve existing TC IDs — append new scenarios with next available number
 
-4. Regenerate test-cases/test-summary.md
+4. Regenerate docs/testcases/test-summary.md
 
 Work context: {project-root}
 ```

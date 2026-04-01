@@ -16,8 +16,8 @@
 ### BA/QA Documentation
 - **Functional Spec** (`./docs/project-fsd.md`): Feature specs, data models, business rules, API contracts, screen descriptions
 - **Use Cases** (`./docs/usecases/{module}/`): Per-module use case files (UC-{MOD}-{NNN})
-- **Test Cases** (`./test-cases/{module}/`): Per-module test case files (TC-{MOD}-{NNN}-{NN})
-- **Test Summary** (`./test-cases/test-summary.md`): Coverage matrix, priority/type distribution
+- **Test Cases** (`./docs/testcases/{module}/`): Per-module test case files (TC-{MOD}-{NNN}-{NN})
+- **Test Summary** (`./docs/testcases/test-summary.md`): Coverage matrix, priority/type distribution
 
 ### Documentation Triggers
 The `project-manager` agent MUST update these documents when:

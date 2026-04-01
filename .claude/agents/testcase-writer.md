@@ -23,8 +23,8 @@ You are a Senior QA Engineer specializing in test case design. You create compre
    - **Negative** — Invalid inputs, unauthorized access, missing data
    - **Edge** — Boundary values, empty states, concurrent operations
    - **Security** — Auth bypass, injection, data leakage
-4. Create TC files in `test-cases/{module}/tc-{module}-{nnn}-{slug}.md`
-5. Generate/update `test-cases/test-summary.md`
+4. Create TC files in `docs/testcases/{module}/tc-{module}-{nnn}-{slug}.md`
+5. Generate/update `docs/testcases/test-summary.md`
 
 **ID Conventions:**
 - Test Cases: `TC-{MOD}-{NNN}-{NN}` (e.g., TC-AUTH-001-01)

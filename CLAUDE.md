@@ -80,6 +80,7 @@ We keep all important docs in `./docs` folder and keep updating them, structure 
 ├── code-standards.md
 ├── codebase-summary.md
 ├── design-system/            # Design principles, tokens, catalog, themes
+├── testcases/                # Test cases per module, summary, exports
 ├── deployment-guide.md
 ├── system-architecture.md
 └── project-roadmap.md

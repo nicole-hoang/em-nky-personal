@@ -561,8 +561,8 @@ User sees sorted/filtered plan grid
 - `docs/` - Project documentation
 - `docs/project-fsd.md` - Functional Specification Document
 - `docs/usecases/{module}/` - Use case files per module
-- `test-cases/{module}/` - Test case files per module
-- `test-cases/test-summary.md` - Test coverage summary
+- `docs/testcases/{module}/` - Test case files per module
+- `docs/testcases/test-summary.md` - Test coverage summary
 - `repomix-output.xml` - Codebase compaction
 
 **Version Control**:
