@@ -30,18 +30,34 @@ ADF draws ideas and inspiration from several open-source projects and communitie
 - 4GB+ RAM
 - **One of:** [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) or [Antigravity IDE](https://antigravity.dev)
 
-### Step 1: Clone ADF
+### Option A: Global Install (Recommended)
+
+Install once, use in every project:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/sotatek-dev/adf/main/install.sh | bash
+```
+
+Then for each project:
+```bash
+cd your-project
+adf init    # scaffold project context
+claude      # start coding
+```
+
+Manage your installation:
+```bash
+adf update      # update to latest
+adf doctor      # check health
+adf uninstall   # remove
+```
+
+### Option B: Per-Project (Claude Code)
+
+Copy ADF into a single project:
 
 ```bash
 git clone https://github.com/sotatek-dev/adf.git /tmp/adf
-```
-
-### Step 2: Setup for Your Tool
-
-#### Option A: Claude Code
-
-```bash
-# Copy Claude Code config + instruction file
 cp -r /tmp/adf/.claude /path/to/your-project/
 cp /tmp/adf/CLAUDE.md /path/to/your-project/
 ```
@@ -53,20 +69,20 @@ claude
 
 Claude Code reads `CLAUDE.md` and loads the full agent/skill ecosystem automatically.
 
-#### Option B: Antigravity
+### Option C: Per-Project (Antigravity)
 
 ```bash
-# Copy Antigravity config + instruction file (dereference resolves symlinks to real files)
+git clone https://github.com/sotatek-dev/adf.git /tmp/adf
 cp -rL /tmp/adf/.agent /path/to/your-project/
 cp /tmp/adf/AGENTS.md /path/to/your-project/
 ```
 
 Then open your project in Antigravity IDE. The workflows (slash commands) are available immediately.
 
-#### Option C: Both (recommended for teams)
+### Option D: Both (recommended for teams)
 
 ```bash
-# Copy everything — use whichever tool you prefer
+git clone https://github.com/sotatek-dev/adf.git /tmp/adf
 cp -r /tmp/adf/.claude /path/to/your-project/
 cp -r /tmp/adf/.agent /path/to/your-project/
 cp /tmp/adf/CLAUDE.md /path/to/your-project/
